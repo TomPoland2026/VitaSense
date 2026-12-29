@@ -53,4 +53,4 @@ pathlib.Path("research-output/report.json").write_text(json.dumps({"kind":a.kind
 joblib.dump(m,"research-output/model.joblib")
 
 sc,lr=m.steps[0][1],m.steps[1][1]
-pathlib.Path("research-output/model.json").write_text(json.dumps({"mean":sc.mean_.tolist(),"scale":sc.scale_.tolist(),"coef":lr.coef_[0].tolist(),"intercept":float(lr.intercept_[0]),"classes":lr.classes_.tolist()}))
+pathlib.Path("research-output/model.json").write_text(json.dumps({"mean":sc.mean_.tolist(),"scale":sc.scale_.tolist(),"coef":lr.coef_[0].tolist(),"intercept":float(lr.intercept_[0]),"classes":lr.classes_.tolist(),"all_coef":lr.coef_.tolist(),"all_intercept":lr.intercept_.tolist()}))
