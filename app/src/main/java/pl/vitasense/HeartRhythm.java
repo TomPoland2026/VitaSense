@@ -1,0 +1,5 @@
+package pl.vitasense;
+import java.util.*;
+public class HeartRhythm {
+ static double[] estimate(ArrayList<Double> e){int n=e.size();ArrayList<Double> rates=new ArrayList<>(),scores=new ArrayList<>();for(int start=0;start+500<=n;start+=500){double[] x=new double[500];double mean=0;for(int j=0;j<500;j++){x[j]=Math.log(1+10000*e.get(start+j));mean+=x[j]/500;}for(int j=0;j<500;j++)x[j]-=mean;double best=0;int lag=0;for(int k=20;k<=75;k++){double a=0,b=0,c=0;for(int j=k;j<500;j++){a+=x[j]*x[j-k];b+=x[j]*x[j];c+=x[j-k]*x[j-k];}double r=a/Math.sqrt(b*c+1e-12);if(r>best){best=r;lag=k;}}if(best>=0.65&&lag>0){rates.add(3000.0/lag);scores.add(best);}}if(rates.size()<3)return new double[]{0,0};Collections.sort(rates);double median=rates.get(rates.size()/2);int agree=0;for(double r:rates)if(Math.abs(r-median)<=median*.12)agree++;double quality=agree/(double)Math.max(1,n/500);return new double[]{quality>=.6?median:0,quality};}
+}
