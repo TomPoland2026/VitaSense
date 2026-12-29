@@ -1,0 +1,11 @@
+package pl.vitasense;
+import android.content.*;import android.hardware.*;import android.os.*;import java.util.*;
+public class MotionHeart implements SensorEventListener {
+ final SensorManager sm; final HandlerThread thread=new HandlerThread("motion"); final ArrayList<Double> acc=new ArrayList<>(),gyro=new ArrayList<>(); final double[][] base=new double[2][3],energy=new double[2][3]; final long[] last=new long[2]; final int[] count=new int[2]; int motion=0; boolean active;
+ MotionHeart(Context c){sm=c.getSystemService(SensorManager.class);}
+ void start(){thread.start();Handler h=new Handler(thread.getLooper());active=true;for(int type:new int[]{Sensor.TYPE_ACCELEROMETER,Sensor.TYPE_GYROSCOPE}){Sensor s=sm.getDefaultSensor(type);if(s!=null)sm.registerListener(this,s,10000,h);}}
+ public synchronized void onSensorChanged(SensorEvent e){if(!active)return;int k=e.sensor.getType()==Sensor.TYPE_ACCELEROMETER?0:1;long t=e.timestamp;if(last[k]==0){last[k]=t;for(int i=0;i<3;i++)base[k][i]=e.values[i];return;}double power=0;for(int i=0;i<3;i++){base[k][i]+=.08*(e.values[i]-base[k][i]);double v=e.values[i]-base[k][i];power+=v*v;}energy[k][0]+=power;count[k]++;if(k==0&&power>1)motion++;if(t-last[k]>=20000000L){ArrayList<Double> a=k==0?acc:gyro;if(a.size()<4000)a.add(Math.sqrt(energy[k][0]/count[k]));energy[k][0]=0;count[k]=0;last[k]=t;}}
+ public void onAccuracyChanged(Sensor s,int a){}
+ synchronized String finish(){active=false;sm.unregisterListener(this);thread.quitSafely();return describe("Akcelerometr",acc)+ "\n"+describe("Żyroskop",gyro)+"\nSilne ruchy (próbki): "+motion+"\nCzujniki rejestrują drgania, nie potwierdzają tętna. Nie uśredniaj wyników różnych metod.";}
+ String describe(String label,ArrayList<Double> a){if(a.size()<2000)return label+": za mało danych lub brak czujnika.";double[] q=HeartRhythm.estimate(a);return label+": "+(q[0]>0?Math.round(q[0])+"/min – eksperymentalna okresowość":"brak stabilnej okresowości")+"; zgodność "+Math.round(q[1]*100)+"% (przybliżona skala czasu).";}
+}
