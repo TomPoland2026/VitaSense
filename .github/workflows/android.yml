@@ -19,8 +19,8 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: gradle assembleDebug --no-daemon
-      - run: cp app/build/outputs/apk/debug/app-debug.apk VitaSense_1.0.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk VitaSense_4.1.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: VitaSense-1.0
-          path: VitaSense_1.0.apk
+          name: VitaSense-4.1
+          path: VitaSense_4.1.apk
