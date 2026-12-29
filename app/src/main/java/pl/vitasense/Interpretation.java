@@ -7,7 +7,18 @@ public class Interpretation {
  String advice=heart?"Porównaj z pulsoksymetrem lub ręcznym pomiarem pulsu.":"Policz oddechy przez pełną minutę.";
  String limit=heart?"Nie można ocenić zdrowia serca ani wykluczyć arytmii.":"Nie można ocenić zdrowia płuc.";
  java.util.regex.Matcher m=java.util.regex.Pattern.compile("Dominująca okresowość dźwięku: ([0-9]+)/min").matcher(result);
- if(!m.find())return label+": nie ustalono.\nJakość: niewystarczająca.\n"+limit+" "+advice;
+ if(!m.find()){
+ if(mode.equals("hybrid")){
+ java.util.regex.Matcher p=java.util.regex.Pattern.compile("PCA impulsy mechaniczne: ([0-9]+); mediana odstępów ([0-9]+) ms; zgodne odstępy ([0-9]+)/([0-9]+)").matcher(result);
+ double[] rates=new double[2]; int count=0;
+ while(p.find()&&count<2){int ms=Integer.parseInt(p.group(2)); int good=Integer.parseInt(p.group(3)); int total=Integer.parseInt(p.group(4)); if(ms<300||ms>2000||total<20||good<10||good>total)break; rates[count++]=60000.0/ms;}
+ if(count==2&&Math.abs(rates[0]-rates[1])<=5){
+ int low=(int)Math.round(Math.min(rates[0],rates[1])),high=(int)Math.round(Math.max(rates[0],rates[1]));
+ return "Tętno: niepotwierdzone.\nOrientacyjna częstotliwość impulsów: "+low+"–"+high+"/min (możliwe tętno lub ruch).\nSCG: "+String.format(java.util.Locale.US,"%.1f",rates[0])+"/min; GCG: "+String.format(java.util.Locale.US,"%.1f",rates[1])+"/min.\nJakość: niska; zgodność czujników nie potwierdza rytmu serca.\n"+limit+" "+advice;
+ }
+ }
+ return label+": nie ustalono.\nJakość: niewystarczająca.\n"+limit+" "+advice;
+ }
  int n=Integer.parseInt(m.group(1)); int lo=heart?60:12,hi=heart?100:20;
  String range=n<lo?"poniżej":n>hi?"powyżej":"w granicach";
  return label+": możliwe "+n+"/min (niepotwierdzone).\nRytm dźwięku "+range+" typowego zakresu spoczynkowego dorosłych ("+lo+"–"+hi+"/min), jeśli odpowiada rzeczywistemu pomiarowi.\n"+limit+" "+advice;
