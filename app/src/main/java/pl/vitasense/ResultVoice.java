@@ -1,0 +1,3 @@
+package pl.vitasense;
+import android.app.*;import android.speech.tts.*;import java.util.*;
+public class ResultVoice {static void say(Activity a,String result){final TextToSpeech[] t=new TextToSpeech[1];t[0]=new TextToSpeech(a,s->{if(s==TextToSpeech.SUCCESS){t[0].setLanguage(new Locale("pl","PL"));t[0].setOnUtteranceProgressListener(new UtteranceProgressListener(){public void onStart(String id){}public void onDone(String id){t[0].shutdown();}public void onError(String id){t[0].shutdown();}});t[0].speak(result,TextToSpeech.QUEUE_FLUSH,null,"result");}else if(t[0]!=null)t[0].shutdown();});}}
