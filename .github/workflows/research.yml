@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'research/**'
+      - 'app/**'
       - '.github/workflows/research.yml'
   workflow_dispatch:
 permissions:
