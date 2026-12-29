@@ -1,0 +1,2 @@
+package pl.vitasense;
+public class Spectrum {public static volatile float[] bands=new float[32];static void update(short[] b,int n){float[] out=new float[32];int count=Math.min(n,1024);if(count<128)return;for(int k=0;k<32;k++){double f=25*Math.pow(160,k/31.0),re=0,im=0;for(int j=0;j<count;j++){double v=b[j]/32768.0*(.5-.5*Math.cos(2*Math.PI*j/(count-1)));double a=2*Math.PI*f*j/16000;re+=v*Math.cos(a);im+=v*Math.sin(a);}double db=20*Math.log10(Math.max(1e-9,Math.hypot(re,im)/count));out[k]=(float)Math.max(0,Math.min(1,(db+100)/100));}bands=out;}}
