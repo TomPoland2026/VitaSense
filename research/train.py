@@ -51,3 +51,6 @@ report=classification_report(Y[te],m.predict(X[te]),output_dict=True,zero_divisi
 pathlib.Path("research-output").mkdir(exist_ok=True)
 pathlib.Path("research-output/report.json").write_text(json.dumps({"kind":a.kind,"train_patients":len(set(G[tr])),"test_patients":len(set(G[te])),"metrics":report,"warning":"Research only; no phone validation"},indent=2))
 joblib.dump(m,"research-output/model.joblib")
+
+sc,lr=m.steps[0][1],m.steps[1][1]
+pathlib.Path("research-output/model.json").write_text(json.dumps({"mean":sc.mean_.tolist(),"scale":sc.scale_.tolist(),"coef":lr.coef_[0].tolist(),"intercept":float(lr.intercept_[0]),"classes":lr.classes_.tolist()}))
