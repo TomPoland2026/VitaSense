@@ -1,0 +1,3 @@
+package pl.vitasense;
+import android.content.*;import android.graphics.*;import android.view.*;
+public class SpectrogramView extends View {final Paint p=new Paint();final float[][] frames=new float[100][32];int next=0;float[] previous;public SpectrogramView(Context c){super(c);}protected void onDraw(Canvas c){float[] b=Spectrum.bands;if(b!=previous){frames[next]=b.clone();next=(next+1)%100;previous=b;}float w=getWidth()/100f,h=getHeight()/32f;for(int x=0;x<100;x++)for(int y=0;y<32;y++){float v=frames[(next+x)%100][y];p.setColor(Color.rgb((int)(v*v*255),(int)(v*220),(int)(35+v*100)));c.drawRect(x*w,(31-y)*h,(x+1)*w,(32-y)*h,p);}if(Monitor.running)postInvalidateDelayed(200);else postInvalidateDelayed(500);}}
