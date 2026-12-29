@@ -1,0 +1,25 @@
+name: Clinical audio research
+on:
+  push:
+    paths:
+      - 'research/**'
+      - '.github/workflows/research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy scipy scikit-learn joblib
+      - run: aws s3 sync --no-sign-request s3://physionet-open/circor-heart-sound/1.0.3/ dataset/ --exclude '*' --include 'training_data/*.wav' --include 'training_data/*.txt'
+      - run: python research/train.py dataset
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-heart-model
+          path: research-output/
